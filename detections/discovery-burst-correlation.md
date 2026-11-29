@@ -45,8 +45,6 @@ Rules 100107 and 100108 were given an extra group, `lab_discovery`. Rule 100110 
 15:17:00 100108  8  net1 localgroup administrators
 ```
 
-![Alert log after test run 3](../screenshots/week4-alert-details.jpg)
-
 Two things I learned from the output:
 - **The correlation alert replaces the single alert.** When 100110 fires, that event is shown as 100110 instead of 100107/100108, so an analyst sees one high-severity alert per event, not two.
 - **It fired earlier than I expected.** I set `frequency="3"`, but the first 100110 came on the 2nd command. Wazuh counted the current event plus earlier matches differently from my reading of the docs. For a strict "3 separate commands" threshold I would raise `frequency` by one and re-test. I left it as is for now, because firing early on a discovery burst is the safer mistake.
