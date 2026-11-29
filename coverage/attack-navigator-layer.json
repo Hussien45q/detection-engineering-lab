@@ -1,0 +1,163 @@
+{
+  "name": "Detection Engineering Lab - coverage",
+  "versions": {
+    "attack": "16",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Techniques covered by custom Wazuh rules in github.com/Hussien45q/detection-engineering-lab. Green = detected and tested; blue = prevented by Defender and alerted.",
+  "filters": {
+    "platforms": [
+      "Windows"
+    ]
+  },
+  "sorting": 0,
+  "layout": {
+    "layout": "side",
+    "showID": true,
+    "showName": true
+  },
+  "hideDisabled": false,
+  "techniques": [
+    {
+      "techniqueID": "T1059.001",
+      "tactic": "execution",
+      "color": "#2e9e5b",
+      "score": 1,
+      "comment": "Rules 100100 + 100106: encoded PowerShell",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1105",
+      "tactic": "command-and-control",
+      "color": "#3b82c4",
+      "score": 1,
+      "comment": "Rule 100101 + built-in 62123: certutil download, blocked by Defender and alerted",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1136.001",
+      "tactic": "persistence",
+      "color": "#2e9e5b",
+      "score": 1,
+      "comment": "Rule 100102: local account creation",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1053.005",
+      "tactic": "execution",
+      "color": "#2e9e5b",
+      "score": 1,
+      "comment": "Rule 100103: scheduled task creation",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1053.005",
+      "tactic": "persistence",
+      "color": "#2e9e5b",
+      "score": 1,
+      "comment": "Rule 100103: scheduled task creation",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1053.005",
+      "tactic": "privilege-escalation",
+      "color": "#2e9e5b",
+      "score": 1,
+      "comment": "Rule 100103: scheduled task creation",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1003.001",
+      "tactic": "credential-access",
+      "color": "#2e9e5b",
+      "score": 1,
+      "comment": "Rule 100104: LSASS dump via comsvcs.dll",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1070.001",
+      "tactic": "defense-evasion",
+      "color": "#2e9e5b",
+      "score": 1,
+      "comment": "Rule 100105: event log clearing",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1033",
+      "tactic": "discovery",
+      "color": "#2e9e5b",
+      "score": 1,
+      "comment": "Rule 100107 (+ correlation 100110): whoami discovery",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1069.001",
+      "tactic": "discovery",
+      "color": "#2e9e5b",
+      "score": 1,
+      "comment": "Rule 100108 (+ correlation 100110): local admin group discovery",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1547.001",
+      "tactic": "persistence",
+      "color": "#2e9e5b",
+      "score": 1,
+      "comment": "Rule 100109: Run key to user-writable folder",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1547.001",
+      "tactic": "privilege-escalation",
+      "color": "#2e9e5b",
+      "score": 1,
+      "comment": "Rule 100109: Run key to user-writable folder",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1562.001",
+      "tactic": "defense-evasion",
+      "color": "#2e9e5b",
+      "score": 1,
+      "comment": "Rules 100112 / 100111: Wazuh agent stopped / disconnected",
+      "enabled": true,
+      "showSubtechniques": false
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#ffffff",
+      "#2e9e5b"
+    ],
+    "minValue": 0,
+    "maxValue": 1
+  },
+  "legendItems": [
+    {
+      "label": "Detected and tested",
+      "color": "#2e9e5b"
+    },
+    {
+      "label": "Prevented by Defender, and alerted",
+      "color": "#3b82c4"
+    }
+  ],
+  "showTacticRowBackground": true,
+  "tacticRowBackground": "#dddddd",
+  "selectTechniquesAcrossTactics": true,
+  "selectSubtechniquesWithParent": false
+}
