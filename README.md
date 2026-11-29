@@ -32,12 +32,28 @@ flowchart LR
 | 7 | [T1033](detections/T1033-whoami-discovery.md) | Account discovery (`whoami /groups`) | 100107 | 6 | ✅ Detected |
 | 8 | [T1069.001](detections/T1069.001-local-admin-group-discovery.md) | Local Administrators group discovery | 100108 | 8 | ✅ Detected |
 | 9 | [T1547.001](detections/T1547.001-run-key-persistence.md) | Run key persistence to a user-writable folder | 100109 | 12 | ✅ Detected |
+| 10 | [T1033 + T1069.001](detections/discovery-burst-correlation.md) | **Correlation:** 3+ discovery commands in 2 min on one host | 100110 | 12 | ✅ Detected |
+| 11 | [T1562.001](detections/T1562.001-agent-stopped.md) | Security agent stopped / disconnected | 100112 / 100111 | 10 | ✅ Stop detected (100112); disconnect rule deployed |
 
 **Test run 1 (Week 2): 5 of 6 techniques detected by custom rules; the 6th was prevented by the endpoint's antivirus.**
 
 **Test run 2 (Week 3): all 3 new techniques detected, and the antivirus block from run 1 now raises a level-12 alert. Total: 9 techniques, 8 detected by custom rules and 1 prevented and alerted.**
 
-![Wazuh Threat Hunting dashboard after test run 1: 11 alerts from the lab's custom rules, 5 at level 12 or above, covering 5 MITRE ATT&CK techniques](screenshots/dashboard-overview.png)
+**Test run 3 (Week 4, 29 Nov 2026): the discovery burst raised correlation alert 100110 (level 12), and stopping the agent raised 100112 (level 10) both times. Rule 100109 also caught a real false positive from OneDrive (finding 9).**
+
+**Coverage: 10 MITRE ATT&CK techniques across 7 tactics, 13 custom rules.** See the [ATT&CK Navigator layer](coverage/attack-navigator-layer.json) (how to open it: [docs/04-week4.md](docs/04-week4.md#step-5--coverage-map)).
+
+Alert log on the Wazuh manager after test run 3 (server time, 29 Nov 2026):
+
+```
+15:16:27 100112 10 Wazuh agent stopped on an endpoint - possible defense evasion
+15:16:53 100107  6 Discovery: whoami used to list groups or privileges
+15:16:55 100110 12 Discovery burst: 3+ discovery commands within 2 minutes
+15:16:58 100107  6 Discovery: whoami used to list groups or privileges
+15:17:00 100110 12 Discovery burst: 3+ discovery commands within 2 minutes
+15:17:00 100108  8 Discovery: local Administrators group listed with net
+15:17:19 100112 10 Wazuh agent stopped on an endpoint - possible defense evasion
+```
 
 ## Findings from testing
 
@@ -46,7 +62,11 @@ flowchart LR
 3. **Validated end to end.** Each alert was confirmed in `/var/ossec/logs/alerts/alerts.json` on the manager, not just in the endpoint's logs.
 4. **Silent built-in rules can be made useful.** Wazuh's rule 92300 matches every Run key change but at level 0 (no alert), because updaters write Run keys all the time. Child rule **100109** alerts only when the new entry points to a user-writable folder (`Users\Public`, `AppData`, `Temp`, `ProgramData`), which keeps the noise low and the signal high.
 5. **One action, two alerts.** `net.exe` launches `net1.exe` to do the work, so rule 100108 fired twice per command. I kept both because attackers can call `net1.exe` directly, and documented the duplicate for analysts.
-6. **Agent health is part of detection.** On the first Week 3 run the agent's connection to the manager broke (status *Pending*, `Server unavailable` in the agent log), and the Defender event from that run never reached Wazuh. After restarting the agent and re-running the test, the alert arrived. A disconnected agent is a blind spot, so agent-health alerts matter as much as attack alerts.
+6. **Agent health is part of detection.** On the first Week 3 run the agent's connection to the manager broke (status *Pending*, `Server unavailable` in the agent log), and the Defender event from that run never reached Wazuh. After restarting the agent and re-running the test, the alert arrived. A disconnected agent is a blind spot, so agent-health alerts matter as much as attack alerts. **Week 4 fix:** rules 100112 and 100111 raise the built-in "agent stopped" (506) and "agent disconnected" (504) events from level 3 to level 10 and map them to T1562.001.
+7. **Weak signals add up.** One `whoami` is normal admin work, so rules 100107/100108 stay at levels 6–8. Correlation rule **100110** uses Wazuh's `frequency`, `timeframe`, `if_matched_group` and `same_location` to raise one level-12 alert when 3 or more discovery commands run on the same host within 2 minutes, which is what an intruder's first minutes look like.
+8. **Restarting the manager breaks the agent connection.** After every `systemctl restart wazuh-manager` in this lab, the Windows agent stayed *Pending* until its service was restarted. Tests run in that state silently lose events, so the deploy steps now check `agent_control -l` before every test run.
+9. **A real false positive, found by accident.** Rule 100109 fired twice on 29 Nov with no test running. The writer was Microsoft's `OneDriveSetup.exe`, which runs from `AppData\Local\Microsoft\OneDrive\Update` and adds a Run entry to delete its temp folder at the next logon. The rule worked as written, but a signed Microsoft updater living in `AppData` is exactly the noise the false-positive section predicted. The fix is a narrow exclusion for that exact path, not for all of `AppData`.
+10. **Correlation thresholds need testing too.** Rule 100110 is set to 3 events, but it fired on the 2nd discovery command. If I hadn't run the test, I would have documented the wrong threshold.
 
 ## Repository layout
 
@@ -54,12 +74,17 @@ flowchart LR
 rules/detection_lab_rules.xml   custom Wazuh rules
 attacks/run-tests.ps1           Week 2 safe attack simulations (with cleanup)
 attacks/run-tests-week3.ps1     Week 3 simulations: discovery, persistence, Defender visibility
+attacks/run-tests-week4.ps1     Week 4 simulations: discovery burst, agent stop
+coverage/attack-navigator-layer.json  MITRE ATT&CK Navigator coverage layer
 setup/forward-defender-logs.ps1 adds the Defender event log to the Wazuh agent
 detections/                     one write-up per detection
 docs/01-lab-setup.md            how the lab was built
 docs/02-deploy-and-test.md      how to deploy the rules and run the tests
 docs/03-week3.md                Week 3 steps: Defender logs, new rules, tests
-screenshots/                    alert evidence
+docs/04-week4.md                Week 4 steps: correlation, agent health, coverage map
+docs/demo-video-script.md       3-minute demo recording plan
+docs/portfolio-summary.md       CV bullets, LinkedIn post, interview prep
+screenshots/                    dashboard screenshots (to add)
 ```
 
 ## Roadmap
@@ -67,7 +92,8 @@ screenshots/                    alert evidence
 - [x] Week 1: Wazuh server, Windows victim, Sysmon, agent
 - [x] Week 2: first 6 custom detections deployed and tested (5 detected, 1 prevented)
 - [x] Week 3: discovery + persistence detections, Defender log forwarding (9 techniques total, all alerting)
-- [ ] Week 4: correlation rule for discovery bursts, agent-disconnect alerting, MITRE coverage map, demo video
+- [x] Week 4: correlation rule for discovery bursts, agent-stop/disconnect alerting, MITRE coverage map, demo video script
+- [ ] Next: lateral movement detections (PsExec, WMI), Sigma versions of the rules, automated testing
 
 ## Disclaimer
 
