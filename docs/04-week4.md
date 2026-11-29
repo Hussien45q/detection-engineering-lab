@@ -72,8 +72,6 @@ sudo tail -n 3000 /var/ossec/logs/alerts/alerts.json | python3 -c 'import sys,js
 - **100111 (agent disconnected):** deployed but not triggered; it needs the agent silent for several minutes.
 - **Unexpected finding:** rule 100109 fired at 14:30 and 15:07 without any test running. The writer was `C:\Users\kassem\AppData\Local\Microsoft\OneDrive\Update\OneDriveSetup.exe`, adding a Run entry `cmd.exe /q /c rmdir /s /q "C:\Users\kassem\..."` to clean up after itself at the next logon. A real false positive: a signed Microsoft updater that lives in `AppData`. Suggested tuning: exclude this exact image path (not all of `AppData`).
 
-![Week 4 alert log](../screenshots/week4-alerts.jpg)
-
 ## Step 5 – Coverage map
 
 [coverage/attack-navigator-layer.json](../coverage/attack-navigator-layer.json) is an ATT&CK Navigator layer for everything the lab detects. To view it, open <https://mitre-attack.github.io/attack-navigator/>, choose **Open Existing Layer → Upload from local**, and select the file. Green = detected and tested, blue = prevented by Defender and alerted.
